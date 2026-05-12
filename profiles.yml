@@ -1,0 +1,7 @@
+dbt_saas_demo:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "saas_demo.duckdb"
+      threads: 4
