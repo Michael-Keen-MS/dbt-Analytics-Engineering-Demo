@@ -1,0 +1,38 @@
+version: 2
+
+seeds:
+  - name: customers
+    description: "Customer master records — 200 SaaS companies across industry, tier, and region."
+    config:
+      column_types:
+        customer_id: varchar
+        company_name: varchar
+        industry: varchar
+        employee_count_tier: varchar
+        signup_date: date
+        csm_owner: varchar
+        region: varchar
+
+  - name: subscriptions
+    description: "Subscription records — 250 rows covering active, churned, upgraded, and downgraded subs."
+    config:
+      null_string: ""
+      column_types:
+        subscription_id: varchar
+        customer_id: varchar
+        plan_tier: varchar
+        mrr: integer
+        start_date: date
+        end_date: date
+        status: varchar
+        payment_status: varchar
+
+  - name: events
+    description: "Customer event stream — 1000 behavioral events across login, feature use, support, and API calls."
+    config:
+      column_types:
+        event_id: varchar
+        customer_id: varchar
+        event_date: date
+        event_type: varchar
+        event_detail: varchar

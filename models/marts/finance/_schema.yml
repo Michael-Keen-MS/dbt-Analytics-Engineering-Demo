@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: fct_mrr
+    description: >
+      Monthly MRR movement table. One row per calendar month showing new, expansion,
+      contraction, churned, and total MRR. Core finance reporting model.
+    columns:
+      - name: month_date
+        description: "First day of the calendar month."
+        tests:
+          - unique
+          - not_null
+      - name: total_mrr
+        description: "Total MRR from all active subscriptions at month-end."
+        tests:
+          - not_null
+      - name: active_customers
+        description: "Count of unique customers with active subscriptions at month-end."
+        tests:
+          - not_null
+      - name: new_mrr
+        description: "MRR from net-new customers that started in this month."
+      - name: expansion_mrr
+        description: "MRR gained from upgrades that took effect this month."
+      - name: contraction_mrr
+        description: "MRR lost from downgrades that took effect this month."
+      - name: churned_mrr
+        description: "MRR lost from subscriptions that ended this month."
+      - name: net_new_mrr
+        description: "Net change in MRR: new + expansion - contraction - churned."
+
+  - name: fct_revenue_summary
+    description: >
+      Customer-level revenue summary. One row per customer with current subscription
+      details and lifetime value metrics.
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier."
+        tests:
+          - unique
+          - not_null
+      - name: current_plan_tier
+        description: "Current or most recent subscription plan."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Starter", "Growth", "Business", "Enterprise"]
+      - name: subscription_status
+        description: "Current subscription status."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["active", "churned", "upgraded", "downgraded"]
+      - name: payment_status
+        description: "Current payment status."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["current", "past_due", "failed"]
+      - name: current_mrr
+        description: "MRR from current or most recent subscription."
+        tests:
+          - not_null
+      - name: is_active
+        description: "True if customer has an active subscription."
+        tests:
+          - not_null

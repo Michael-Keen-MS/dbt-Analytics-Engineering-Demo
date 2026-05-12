@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: fct_cohort_retention
+    description: >
+      Monthly cohort retention table. For each signup cohort month, shows how many
+      customers were retained at 0 through 12 months out, and the retention rate.
+    columns:
+      - name: cohort_month
+        description: "The month customers in this cohort signed up (first subscription)."
+        tests:
+          - not_null
+      - name: months_out
+        description: "Number of months after cohort month. 0 = same month as signup."
+        tests:
+          - not_null
+      - name: customers_in_cohort
+        description: "Total customers in this cohort."
+        tests:
+          - not_null
+      - name: customers_retained
+        description: "Number of customers still active this many months later."
+        tests:
+          - not_null
+      - name: retention_rate
+        description: "Percentage of cohort retained at this month (0-100)."
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: >
+      Customer dimension table. One row per customer with current subscription info,
+      lifetime engagement metrics, health score, and churn risk tier. Primary
+      customer-360 model used by the customer success team.
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier."
+        tests:
+          - unique
+          - not_null
+      - name: health_score
+        description: "Computed customer health category based on activity and payment status."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["High", "Medium", "Low"]
+      - name: churn_risk_tier
+        description: "Churn risk classification for the customer."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Low", "Medium", "High"]
+      - name: employee_count_tier
+        description: "Company size segment."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SMB", "Mid-Market", "Enterprise"]
+      - name: region
+        description: "Geographic region of the customer."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["North", "South", "East", "West"]
+      - name: industry
+        description: "Customer's primary industry vertical."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SaaS", "Fintech", "Healthcare", "Retail", "Media"]

@@ -1,0 +1,115 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw seed data representing source system tables for a SaaS subscription business."
+    schema: main_raw
+    tables:
+      - name: customers
+        description: "Customer master records loaded from CRM."
+        columns:
+          - name: customer_id
+            description: "Unique identifier for each customer."
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Legal company name."
+            tests:
+              - not_null
+          - name: industry
+            description: "Primary industry vertical."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["SaaS", "Fintech", "Healthcare", "Retail", "Media"]
+          - name: employee_count_tier
+            description: "Company size segment."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["SMB", "Mid-Market", "Enterprise"]
+          - name: signup_date
+            description: "Date customer signed up."
+            tests:
+              - not_null
+          - name: csm_owner
+            description: "Assigned customer success manager."
+          - name: region
+            description: "Geographic region."
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ["North", "South", "East", "West"]
+
+      - name: subscriptions
+        description: "All subscription records including historical upgrades and churns."
+        columns:
+          - name: subscription_id
+            description: "Unique identifier for each subscription."
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key to customers."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'customers')
+                    field: customer_id
+          - name: plan_tier
+            description: "Subscription plan level."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["Starter", "Growth", "Business", "Enterprise"]
+          - name: mrr
+            description: "Monthly recurring revenue for this subscription in USD."
+            tests:
+              - not_null
+          - name: start_date
+            description: "Date subscription started."
+            tests:
+              - not_null
+          - name: status
+            description: "Current subscription status."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["active", "churned", "upgraded", "downgraded"]
+          - name: payment_status
+            description: "Current payment status."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["current", "past_due", "failed"]
+
+      - name: events
+        description: "Customer behavioral event stream."
+        columns:
+          - name: event_id
+            description: "Unique identifier for each event."
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key to customers."
+            tests:
+              - not_null
+          - name: event_date
+            description: "Date the event occurred."
+            tests:
+              - not_null
+          - name: event_type
+            description: "Category of event."
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["login", "feature_used", "support_ticket", "payment_failed", "api_call"]
